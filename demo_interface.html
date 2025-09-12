@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pi Horn Controller - Simple Test Interface</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 0; 
+            padding: 20px; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        .container { 
+            max-width: 800px; 
+            margin: 0 auto; 
+            background: rgba(255, 255, 255, 0.1); 
+            padding: 30px; 
+            border-radius: 15px; 
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .test-badge {
+            background: #ff6b6b;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            display: inline-block;
+            margin-top: 10px;
+        }
+        .control-section {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+        .control-section h3 {
+            margin-top: 0;
+            color: #fff;
+            border-bottom: 2px solid rgba(255,255,255,0.3);
+            padding-bottom: 10px;
+        }
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+        .button { 
+            padding: 15px; 
+            background: rgba(255, 255, 255, 0.2); 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-size: 16px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+        .button:hover { 
+            background: rgba(255, 255, 255, 0.3); 
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .button:active { 
+            transform: translateY(0);
+        }
+        .button.primary { background: rgba(0, 123, 255, 0.6); }
+        .button.danger { background: rgba(220, 53, 69, 0.6); }
+        .button.success { background: rgba(40, 167, 69, 0.6); }
+        .button.warning { background: rgba(255, 193, 7, 0.6); color: #333; }
+        
+        .sound-list {
+            background: rgba(0,0,0,0.2);
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .log-container {
+            max-height: 200px;
+            overflow-y: auto;
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .status-indicator {
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.1);
+        }
+        .status-indicator.active {
+            background: rgba(40, 167, 69, 0.6);
+        }
+        .info-box {
+            background: rgba(0, 123, 255, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .warning-box {
+            background: rgba(255, 193, 7, 0.3);
+            color: #333;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔊 Pi Horn Controller</h1>
+            <span class="test-badge">DEMO MODE</span>
+        </div>
+        
+        <div class="info-box">
+            <strong>📋 Demo Interface</strong><br>
+            This is a demonstration of the web interface design. For full functionality, run the Python test server.
+        </div>
+        
+        <div class="control-section">
+            <h3>🎮 Main Controls</h3>
+            <div class="button-grid">
+                <button onclick="simulateAction('stop')" class="button danger">⏹️ Stop All</button>
+                <button onclick="simulateAction('random')" class="button success">🎲 Random Sound</button>
+                <button onclick="simulateAction('previous')" class="button primary">⏮️ Previous</button>
+                <button onclick="simulateAction('next')" class="button primary">⏭️ Next</button>
+            </div>
+        </div>
+        
+        <div class="control-section">
+            <h3>🔧 Hardware Status (Simulated)</h3>
+            <div class="status-grid">
+                <div class="status-indicator" id="relayStatus">
+                    <div>🔌 Relay</div>
+                    <div id="relayState">OFF</div>
+                </div>
+                <div class="status-indicator" id="mixerStatus">
+                    <div>🎵 Audio</div>
+                    <div id="mixerState">READY</div>
+                </div>
+                <div class="status-indicator" id="buttonStatus">
+                    <div>🎮 Buttons</div>
+                    <div>READY</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="control-section">
+            <h3>🧪 Test Functions</h3>
+            <div class="button-grid">
+                <button onclick="testHardware()" class="button warning">🔧 Test Hardware</button>
+                <button onclick="testSounds()" class="button warning">🎵 Test Sounds</button>
+                <button onclick="simulateButtonPress()" class="button primary">📱 Simulate Button</button>
+                <button onclick="clearLogs()" class="button">🗑️ Clear Logs</button>
+            </div>
+        </div>
+        
+        <div class="control-section">
+            <h3>🎵 Available Sounds (Demo)</h3>
+            <div class="sound-list" id="soundList">
+                Loading demo sounds...
+            </div>
+        </div>
+        
+        <div class="control-section">
+            <h3>📋 System Logs</h3>
+            <div id="logContainer" class="log-container">
+                <div>[Demo Mode] Interface loaded</div>
+            </div>
+        </div>
+        
+        <div class="warning-box">
+            <strong>⚙️ To run the full test interface:</strong><br>
+            1. Install Flask: <code>pip install flask</code><br>
+            2. Run: <code>python run_test.py</code><br>
+            3. Open: <code>http://localhost:5001</code>
+        </div>
+    </div>
+
+    <script>
+        const demoSounds = [
+            "1-21-gigawatts.mp3",
+            "austin_behave.mp3", 
+            "chewbaca-1.mp3",
+            "darthvader_circleiscomplete.mp3",
+            "doc-88-miles-per-hour.mp3",
+            "mario-coin-sound.mp3",
+            "mario-jump-sound.mp3",
+            "pikachu-pika.mp3",
+            "r2d2.mp3",
+            "star-trek-theme.mp3",
+            "thx.mp3",
+            "vader-iam-your-father.mp3"
+        ];
+        
+        let currentLogCount = 0;
+        
+        function initDemo() {
+            // Show demo sounds
+            const soundList = document.getElementById('soundList');
+            soundList.innerHTML = demoSounds.map((sound, index) => 
+                `<div onclick="simulatePlay('${sound}')" style="cursor: pointer; padding: 5px; border-radius: 4px; margin: 2px 0; background: rgba(255,255,255,0.1);">
+                    ${index + 1}. ${sound.replace(/\.(mp3|wav|ogg)$/i, '').replace(/[-_]/g, ' ')}
+                </div>`
+            ).join('');
+            
+            addLog('Demo interface initialized');
+            addLog(`${demoSounds.length} demo sounds loaded`);
+        }
+        
+        function simulateAction(action) {
+            addLog(`Action: ${action}`);
+            
+            switch(action) {
+                case 'stop':
+                    updateMixerStatus('READY');
+                    updateRelayStatus(false);
+                    addLog('All sounds stopped');
+                    break;
+                case 'random':
+                    const randomSound = demoSounds[Math.floor(Math.random() * demoSounds.length)];
+                    simulatePlay(randomSound);
+                    break;
+                case 'next':
+                case 'previous':
+                    addLog(`Navigation: ${action} sound selected`);
+                    break;
+            }
+        }
+        
+        function simulatePlay(soundName) {
+            addLog(`Playing: ${soundName}`);
+            updateRelayStatus(true);
+            updateMixerStatus('PLAYING');
+            
+            // Simulate playback duration
+            setTimeout(() => {
+                updateMixerStatus('READY');
+                updateRelayStatus(false);
+                addLog(`Finished: ${soundName}`);
+            }, 2000 + Math.random() * 3000);
+        }
+        
+        function testHardware() {
+            addLog('Starting hardware test...');
+            updateRelayStatus(true);
+            updateMixerStatus('TESTING');
+            
+            setTimeout(() => {
+                updateRelayStatus(false);
+                addLog('Relay test: ON -> OFF');
+            }, 1000);
+            
+            setTimeout(() => {
+                updateMixerStatus('READY');
+                addLog('Hardware test completed');
+            }, 2000);
+        }
+        
+        function testSounds() {
+            addLog(`Testing ${demoSounds.length} demo sounds...`);
+            let index = 0;
+            
+            function testNext() {
+                if (index < demoSounds.length) {
+                    addLog(`Test ${index + 1}/${demoSounds.length}: ${demoSounds[index]}`);
+                    index++;
+                    setTimeout(testNext, 800);
+                } else {
+                    addLog('All sounds tested');
+                }
+            }
+            
+            testNext();
+        }
+        
+        function simulateButtonPress() {
+            const buttons = ['Play', 'Next', 'Previous'];
+            const button = buttons[Math.floor(Math.random() * buttons.length)];
+            addLog(`Button pressed: ${button}`);
+            
+            if (button === 'Play') {
+                simulateAction('random');
+            } else {
+                simulateAction(button.toLowerCase());
+            }
+        }
+        
+        function updateRelayStatus(active) {
+            const element = document.getElementById('relayStatus');
+            const state = document.getElementById('relayState');
+            
+            if (active) {
+                element.classList.add('active');
+                state.textContent = 'ON';
+            } else {
+                element.classList.remove('active');
+                state.textContent = 'OFF';
+            }
+        }
+        
+        function updateMixerStatus(status) {
+            const element = document.getElementById('mixerStatus');
+            const state = document.getElementById('mixerState');
+            
+            state.textContent = status;
+            
+            if (status === 'PLAYING' || status === 'TESTING') {
+                element.classList.add('active');
+            } else {
+                element.classList.remove('active');
+            }
+        }
+        
+        function addLog(message) {
+            const container = document.getElementById('logContainer');
+            const timestamp = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.textContent = `[${timestamp}] ${message}`;
+            
+            container.appendChild(entry);
+            container.scrollTop = container.scrollHeight;
+            
+            currentLogCount++;
+            if (currentLogCount > 30) {
+                container.removeChild(container.firstChild);
+                currentLogCount--;
+            }
+        }
+        
+        function clearLogs() {
+            const container = document.getElementById('logContainer');
+            container.innerHTML = '<div>[Demo Mode] Logs cleared</div>';
+            currentLogCount = 1;
+        }
+        
+        // Initialize demo on load
+        initDemo();
+        
+        // Simulate some periodic activity
+        setInterval(() => {
+            const activities = [
+                'System heartbeat',
+                'Checking hardware status',
+                'Monitoring audio buffer'
+            ];
+            
+            if (Math.random() < 0.1) { // 10% chance every 3 seconds
+                const activity = activities[Math.floor(Math.random() * activities.length)];
+                addLog(`System: ${activity}`);
+            }
+        }, 3000);
+    </script>
+</body>
+</html>
