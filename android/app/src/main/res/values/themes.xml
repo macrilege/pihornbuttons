@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.BigBubbaBoomBlaster" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">#FFD32F2F</item>
+        <item name="android:colorAccent">#FFFF6F00</item>
+        <item name="android:windowBackground">#FF1A1A2E</item>
+        <item name="android:statusBarColor">#FF0F0F23</item>
+        <item name="android:navigationBarColor">#FF0F0F23</item>
+    </style>
+</resources>

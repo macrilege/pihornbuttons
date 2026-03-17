@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="boom_red">#FFD32F2F</color>
+    <color name="boom_dark">#FF1A1A2E</color>
+    <color name="boom_darker">#FF16213E</color>
+    <color name="boom_accent">#FFFF6F00</color>
+    <color name="boom_gold">#FFFFD700</color>
+    <color name="boom_text">#FFFAFAFA</color>
+    <color name="boom_green">#FF4CAF50</color>
+</resources>
