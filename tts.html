@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Big Bubba Boom Blaster - Text to Speech</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #1a1a2e;
+            color: #fafafa;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        h1 {
+            color: #ffd700;
+            font-size: 1.8em;
+            margin-bottom: 4px;
+        }
+        .subtitle {
+            color: #ff6f00;
+            letter-spacing: 4px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-bottom: 24px;
+        }
+        .container {
+            background: #0f0f23;
+            border-radius: 16px;
+            padding: 24px;
+            width: 100%;
+            max-width: 600px;
+        }
+        label {
+            display: block;
+            color: #b0b0b0;
+            font-size: 0.85em;
+            margin-bottom: 6px;
+            margin-top: 16px;
+        }
+        label:first-child { margin-top: 0; }
+        textarea {
+            width: 100%;
+            height: 100px;
+            background: #1a1a2e;
+            border: 2px solid #333;
+            border-radius: 8px;
+            color: #fafafa;
+            padding: 12px;
+            font-size: 1em;
+            resize: vertical;
+        }
+        textarea:focus { border-color: #ff6f00; outline: none; }
+        select, input[type="range"] {
+            width: 100%;
+            background: #1a1a2e;
+            border: 2px solid #333;
+            border-radius: 8px;
+            color: #fafafa;
+            padding: 8px 12px;
+            font-size: 0.95em;
+        }
+        select:focus { border-color: #ff6f00; outline: none; }
+        input[type="range"] {
+            -webkit-appearance: none;
+            height: 6px;
+            padding: 0;
+            border: none;
+            border-radius: 3px;
+            margin-top: 4px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #ff6f00;
+            cursor: pointer;
+        }
+        .range-row {
+            display: flex;
+            gap: 16px;
+        }
+        .range-row > div { flex: 1; }
+        .range-value {
+            color: #ff6f00;
+            font-size: 0.85em;
+            float: right;
+        }
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+        button:active { transform: scale(0.97); }
+        button:disabled { opacity: 0.4; cursor: not-allowed; }
+        .btn-speak {
+            background: #4caf50;
+            color: white;
+        }
+        .btn-stop {
+            background: #d32f2f;
+            color: white;
+        }
+        .btn-record {
+            background: #ff6f00;
+            color: white;
+        }
+        .status {
+            margin-top: 16px;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            text-align: center;
+            display: none;
+        }
+        .status.active {
+            display: block;
+            background: #4caf5033;
+            color: #4caf50;
+            border: 1px solid #4caf5055;
+        }
+        .status.recording {
+            display: block;
+            background: #ff6f0033;
+            color: #ff6f00;
+            border: 1px solid #ff6f0055;
+            animation: pulse 1.5s infinite;
+        }
+        .status.done {
+            display: block;
+            background: #ffd70033;
+            color: #ffd700;
+            border: 1px solid #ffd70055;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        .download-link {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 10px 20px;
+            background: #ffd700;
+            color: #1a1a2e;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>&#x1F50A; BIG BUBBA</h1>
+    <div class="subtitle">TEXT TO SPEECH</div>
+
+    <div class="container">
+        <label for="text">What should Bubba say?</label>
+        <textarea id="text" placeholder="Type something to say...">Hello from Big Bubba Boom Blaster</textarea>
+
+        <label for="voice">Voice</label>
+        <select id="voice"></select>
+
+        <div class="range-row">
+            <div>
+                <label>Rate <span class="range-value" id="rateVal">1.0</span></label>
+                <input type="range" id="rate" min="0.1" max="3" step="0.1" value="1.0">
+            </div>
+            <div>
+                <label>Pitch <span class="range-value" id="pitchVal">1.0</span></label>
+                <input type="range" id="pitch" min="0" max="2" step="0.1" value="1.0">
+            </div>
+            <div>
+                <label>Volume <span class="range-value" id="volVal">1.0</span></label>
+                <input type="range" id="volume" min="0" max="1" step="0.1" value="1.0">
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button class="btn-speak" id="speakBtn" onclick="speak()">&#x25B6; SPEAK</button>
+            <button class="btn-stop" id="stopBtn" onclick="stopSpeech()" disabled>&#x23F9; STOP</button>
+        </div>
+
+        <div class="btn-row">
+            <button class="btn-record" id="recordBtn" onclick="speakAndRecord()">&#x23FA; SPEAK &amp; SAVE .WAV</button>
+        </div>
+
+        <div class="status" id="status"></div>
+        <div id="downloadArea" style="text-align:center;"></div>
+    </div>
+
+    <script>
+        const synth = window.speechSynthesis;
+        const voiceSelect = document.getElementById('voice');
+        const textEl = document.getElementById('text');
+        const rateEl = document.getElementById('rate');
+        const pitchEl = document.getElementById('pitch');
+        const volumeEl = document.getElementById('volume');
+        const speakBtn = document.getElementById('speakBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const recordBtn = document.getElementById('recordBtn');
+        const statusEl = document.getElementById('status');
+        const downloadArea = document.getElementById('downloadArea');
+
+        // Range display updates
+        rateEl.oninput = () => document.getElementById('rateVal').textContent = rateEl.value;
+        pitchEl.oninput = () => document.getElementById('pitchVal').textContent = pitchEl.value;
+        volumeEl.oninput = () => document.getElementById('volVal').textContent = volumeEl.value;
+
+        // Load voices
+        let voices = [];
+        function loadVoices() {
+            voices = synth.getVoices();
+            voiceSelect.innerHTML = '';
+            voices.forEach((v, i) => {
+                const opt = document.createElement('option');
+                opt.value = i;
+                opt.textContent = `${v.name} (${v.lang})${v.default ? ' — DEFAULT' : ''}`;
+                voiceSelect.appendChild(opt);
+            });
+            // Try to select a good default
+            const preferred = voices.findIndex(v =>
+                v.name.includes('Zira') || v.name.includes('David') || v.name.includes('Google')
+            );
+            if (preferred >= 0) voiceSelect.value = preferred;
+        }
+        synth.onvoiceschanged = loadVoices;
+        loadVoices();
+
+        function createUtterance() {
+            const text = textEl.value.trim();
+            if (!text) return null;
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.voice = voices[voiceSelect.value] || null;
+            utter.rate = parseFloat(rateEl.value);
+            utter.pitch = parseFloat(pitchEl.value);
+            utter.volume = parseFloat(volumeEl.value);
+            return utter;
+        }
+
+        function speak() {
+            synth.cancel();
+            const utter = createUtterance();
+            if (!utter) return;
+
+            speakBtn.disabled = true;
+            stopBtn.disabled = false;
+            setStatus('active', '🔊 Speaking...');
+
+            utter.onend = () => {
+                speakBtn.disabled = false;
+                stopBtn.disabled = true;
+                setStatus('done', '✅ Done');
+                setTimeout(() => hideStatus(), 2000);
+            };
+            utter.onerror = () => {
+                speakBtn.disabled = false;
+                stopBtn.disabled = true;
+                setStatus('done', '❌ Error');
+            };
+
+            synth.speak(utter);
+        }
+
+        function stopSpeech() {
+            synth.cancel();
+            speakBtn.disabled = false;
+            stopBtn.disabled = true;
+            hideStatus();
+        }
+
+        // Speak & record to WAV using MediaRecorder + audio loopback
+        async function speakAndRecord() {
+            const utter = createUtterance();
+            if (!utter) return;
+
+            try {
+                // Use system audio capture if available, otherwise use mic
+                let stream;
+                try {
+                    // Try desktop audio capture (Chrome with flag or Electron)
+                    stream = await navigator.mediaDevices.getDisplayMedia({ audio: true, video: false });
+                } catch {
+                    // Fallback: record from microphone (user plays through speakers, mic picks it up)
+                    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                }
+
+                const mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+                const chunks = [];
+
+                mediaRecorder.ondataavailable = (e) => {
+                    if (e.data.size > 0) chunks.push(e.data);
+                };
+
+                mediaRecorder.onstop = () => {
+                    stream.getTracks().forEach(t => t.stop());
+                    const blob = new Blob(chunks, { type: 'audio/webm' });
+                    const url = URL.createObjectURL(blob);
+
+                    downloadArea.innerHTML = '';
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'boom-blaster-speech.webm';
+                    a.className = 'download-link';
+                    a.textContent = '⬇ Download Speech Audio';
+                    downloadArea.appendChild(a);
+
+                    setStatus('done', '✅ Recording saved! Click download below.');
+                    speakBtn.disabled = false;
+                    recordBtn.disabled = false;
+                };
+
+                speakBtn.disabled = true;
+                recordBtn.disabled = true;
+                setStatus('recording', '⏺ Recording & Speaking...');
+
+                mediaRecorder.start();
+                synth.cancel();
+
+                utter.onend = () => {
+                    // Small delay to capture trailing audio
+                    setTimeout(() => mediaRecorder.stop(), 500);
+                };
+                utter.onerror = () => {
+                    mediaRecorder.stop();
+                    setStatus('done', '❌ Speech error during recording');
+                    speakBtn.disabled = false;
+                    recordBtn.disabled = false;
+                };
+
+                synth.speak(utter);
+            } catch (err) {
+                setStatus('done', '❌ Could not access audio: ' + err.message);
+                speakBtn.disabled = false;
+                recordBtn.disabled = false;
+            }
+        }
+
+        function setStatus(cls, msg) {
+            statusEl.className = 'status ' + cls;
+            statusEl.textContent = msg;
+        }
+
+        function hideStatus() {
+            statusEl.className = 'status';
+        }
+    </script>
+</body>
+</html>

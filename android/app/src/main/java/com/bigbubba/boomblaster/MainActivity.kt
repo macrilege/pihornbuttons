@@ -125,13 +125,13 @@ fun BoomBlasterApp(
                 title = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            "🔊 BIG BUBBA",
+                            "\uD83D\uDD0A BOOM BLASTER",
                             fontWeight = FontWeight.Black,
                             fontSize = 20.sp,
                             color = BoomGold
                         )
                         Text(
-                            "BOOM BLASTER",
+                            "BIG BUBBA",
                             fontWeight = FontWeight.Black,
                             fontSize = 14.sp,
                             color = BoomOrange,
@@ -273,7 +273,7 @@ fun UsbStatusBanner(
                 if (progress != null) {
                     Spacer(modifier = Modifier.height(4.dp))
                     LinearProgressIndicator(
-                        progress = { progress.current.toFloat() / progress.total },
+                        progress = progress.current.toFloat() / progress.total,
                         modifier = Modifier.fillMaxWidth(),
                         color = BoomGreen,
                     )
@@ -499,7 +499,7 @@ fun LoadToUsbButton(
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
-            if (isConnected) "LOAD ALL SOUNDS TO BOOM BLASTER"
+            if (isConnected) "LOAD ALL SOUNDS TO BIG BUBBA"
             else "CONNECT USB TO LOAD SOUNDS",
             fontWeight = FontWeight.Bold,
             fontSize = 13.sp,

@@ -20,7 +20,7 @@ import java.io.FileOutputStream
 
 /**
  * Handles detecting USB mass storage devices and copying sound files
- * to the Big Bubba Boom Blaster USB storage.
+ * to the Big Bubba device USB storage.
  */
 class UsbSoundLoader(private val context: Context) {
 
@@ -106,7 +106,7 @@ class UsbSoundLoader(private val context: Context) {
 
         if (massStorage != null) {
             if (usbManager.hasPermission(massStorage)) {
-                _usbStatus.value = UsbStatus.Connected("Big Bubba Boom Blaster detected!")
+                _usbStatus.value = UsbStatus.Connected("Big Bubba detected!")
             } else {
                 val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
                     PendingIntent.FLAG_MUTABLE else 0
@@ -131,7 +131,7 @@ class UsbSoundLoader(private val context: Context) {
         withContext(Dispatchers.IO) {
             try {
                 val usbPath = findUsbMountPath()
-                    ?: return@withContext Result.failure(Exception("USB storage not mounted. Make sure the Boom Blaster is connected via USB OTG."))
+                    ?: return@withContext Result.failure(Exception("USB storage not mounted. Make sure Big Bubba is connected via USB OTG."))
 
                 val targetDir = File(usbPath, "BoomBlaster")
                 if (!targetDir.exists()) targetDir.mkdirs()

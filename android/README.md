@@ -1,13 +1,13 @@
-# Big Bubba Boom Blaster - Android Radio App
+# Boom Blaster - Android Radio App
 
-Android app version of the Raspberry Pi horn button sound player. Features a radio-style interface with big buttons for browsing and playing sounds, plus USB transfer to load sounds onto the Big Bubba Boom Blaster hardware.
+Android app by Boom Blaster for controlling the Big Bubba device. Features a radio-style interface with big buttons for browsing and playing sounds, plus USB transfer to load sounds onto Big Bubba.
 
 ## Features
 
 - **Radio-style UI** with forward/back/play buttons (just like the original Pi GPIO buttons)
 - **24 sound effects** from movies, games, and pop culture (Star Wars, Mario, Terminator, etc.)
 - **Category filtering** — browse by Movies, Star Wars, Games, TV, or All
-- **USB transfer** — connect the Boom Blaster via USB OTG and load all sounds with one tap
+- **USB transfer** — connect Big Bubba via USB OTG and load all sounds with one tap
 - **Now Playing display** with animated playback indicator
 - **Dark theme** with red/orange/gold accent colors
 
@@ -27,9 +27,9 @@ Copy-Item -Path "sounds/*" -Destination "android/app/src/main/assets/sounds/" -R
 3. Build & Run on a device or emulator
 
 ### USB OTG Transfer
-1. Connect the Big Bubba Boom Blaster to your Android phone via USB OTG cable
+1. Connect Big Bubba to your Android phone via USB OTG cable
 2. Grant USB permission when prompted
-3. Tap **"LOAD ALL SOUNDS TO BOOM BLASTER"**
+3. Tap **"LOAD ALL SOUNDS TO BIG BUBBA"**
 4. Sounds are copied to a `BoomBlaster/` folder on the USB device
 
 ## Architecture
@@ -39,7 +39,7 @@ Copy-Item -Path "sounds/*" -Destination "android/app/src/main/assets/sounds/" -R
 | `MainActivity.kt` | Jetpack Compose UI — radio-style interface with all controls |
 | `SoundPlayer.kt` | MediaPlayer wrapper for playing sounds from assets |
 | `SoundItem.kt` | Sound data model with categories and display names |
-| `UsbSoundLoader.kt` | USB mass storage detection & file transfer to Boom Blaster |
+| `UsbSoundLoader.kt` | USB mass storage detection & file transfer to Big Bubba |
 
 ## Original Pi Version
 The original Raspberry Pi version used GPIO buttons (pins 16, 20, 21) and a relay on pin 4 to control a PA speaker. This Android version replaces the physical buttons with touchscreen controls and adds USB transfer capability.
