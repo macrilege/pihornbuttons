@@ -45,7 +45,6 @@ class MainActivity : ComponentActivity() {
 
         soundPlayer = SoundPlayer(this)
         usbLoader = UsbSoundLoader(this)
-        usbLoader.register()
 
         setContent {
             BoomBlasterTheme {
@@ -105,6 +104,7 @@ fun BoomBlasterApp(
 
     val isPlaying by soundPlayer.isPlaying.collectAsState()
     val currentSound by soundPlayer.currentSound.collectAsState()
+    val usbEnabled by usbLoader.enabled.collectAsState()
     val usbStatus by usbLoader.usbStatus.collectAsState()
     val transferProgress by usbLoader.transferProgress.collectAsState()
 
@@ -154,8 +154,13 @@ fun BoomBlasterApp(
         ) {
             Spacer(modifier = Modifier.height(8.dp))
 
-            // ── USB Status Banner ──
-            UsbStatusBanner(usbStatus, transferProgress)
+            // ── USB Status Banner with On/Off Switch ──
+            UsbStatusBanner(
+                status = usbStatus,
+                progress = transferProgress,
+                enabled = usbEnabled,
+                onToggle = { usbLoader.setEnabled(it) }
+            )
 
             Spacer(modifier = Modifier.height(12.dp))
 
@@ -236,8 +241,14 @@ fun BoomBlasterApp(
 // ── USB Status Banner ──────────────────────────────────────────────────────────
 
 @Composable
-fun UsbStatusBanner(status: UsbSoundLoader.UsbStatus, progress: UsbSoundLoader.TransferProgress?) {
+fun UsbStatusBanner(
+    status: UsbSoundLoader.UsbStatus,
+    progress: UsbSoundLoader.TransferProgress?,
+    enabled: Boolean,
+    onToggle: (Boolean) -> Unit
+) {
     val (icon, text, color) = when (status) {
+        is UsbSoundLoader.UsbStatus.Disabled -> Triple(Icons.Filled.UsbOff, "USB: Off", BoomDimText)
         is UsbSoundLoader.UsbStatus.Disconnected -> Triple(Icons.Filled.UsbOff, "USB: No device connected", BoomDimText)
         is UsbSoundLoader.UsbStatus.Requesting -> Triple(Icons.Filled.Usb, "USB: Requesting permission...", BoomOrange)
         is UsbSoundLoader.UsbStatus.Connected -> Triple(Icons.Filled.Usb, status.message, BoomGreen)
@@ -273,6 +284,17 @@ fun UsbStatusBanner(status: UsbSoundLoader.UsbStatus, progress: UsbSoundLoader.T
                     )
                 }
             }
+            Spacer(modifier = Modifier.width(8.dp))
+            Switch(
+                checked = enabled,
+                onCheckedChange = onToggle,
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = BoomGreen,
+                    checkedTrackColor = BoomGreen.copy(alpha = 0.4f),
+                    uncheckedThumbColor = BoomDimText,
+                    uncheckedTrackColor = BoomDimText.copy(alpha = 0.2f)
+                )
+            )
         }
     }
 }

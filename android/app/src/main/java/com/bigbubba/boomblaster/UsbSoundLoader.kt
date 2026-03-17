@@ -32,11 +32,16 @@ class UsbSoundLoader(private val context: Context) {
     private val usbManager: UsbManager =
         context.getSystemService(Context.USB_SERVICE) as UsbManager
 
-    private val _usbStatus = MutableStateFlow<UsbStatus>(UsbStatus.Disconnected)
+    private val _usbStatus = MutableStateFlow<UsbStatus>(UsbStatus.Disabled)
     val usbStatus: StateFlow<UsbStatus> = _usbStatus
 
     private val _transferProgress = MutableStateFlow<TransferProgress?>(null)
     val transferProgress: StateFlow<TransferProgress?> = _transferProgress
+
+    private val _enabled = MutableStateFlow(false)
+    val enabled: StateFlow<Boolean> = _enabled
+
+    private var isRegistered = false
 
     private val usbReceiver = object : BroadcastReceiver() {
         override fun onReceive(ctx: Context, intent: Intent) {
@@ -57,7 +62,18 @@ class UsbSoundLoader(private val context: Context) {
         }
     }
 
-    fun register() {
+    fun setEnabled(on: Boolean) {
+        _enabled.value = on
+        if (on) {
+            register()
+        } else {
+            unregister()
+            _usbStatus.value = UsbStatus.Disabled
+        }
+    }
+
+    private fun register() {
+        if (isRegistered) return
         val filter = IntentFilter().apply {
             addAction(UsbManager.ACTION_USB_DEVICE_ATTACHED)
             addAction(UsbManager.ACTION_USB_DEVICE_DETACHED)
@@ -68,13 +84,16 @@ class UsbSoundLoader(private val context: Context) {
         } else {
             context.registerReceiver(usbReceiver, filter)
         }
+        isRegistered = true
         checkForUsbStorage()
     }
 
     fun unregister() {
+        if (!isRegistered) return
         try {
             context.unregisterReceiver(usbReceiver)
         } catch (_: Exception) {}
+        isRegistered = false
     }
 
     fun checkForUsbStorage() {
@@ -176,6 +195,7 @@ class UsbSoundLoader(private val context: Context) {
     }
 
     sealed class UsbStatus {
+        data object Disabled : UsbStatus()
         data object Disconnected : UsbStatus()
         data object Requesting : UsbStatus()
         data class Connected(val message: String) : UsbStatus()
